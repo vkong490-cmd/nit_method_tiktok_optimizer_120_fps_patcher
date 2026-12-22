@@ -425,6 +425,53 @@
           </div>
         </div>
 
+        <!-- Real Quality Enhancer Controls (Web Canvas + EXE FFmpeg) -->
+        <div class="mb-5 rounded-2xl bg-[#0e1411] border border-[#28352d] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="realEnhanceToggle" type="checkbox" onchange="toggleRealEnhancePanel()" class="w-4 h-4 rounded accent-[#b8f21d]" />
+              <span class="text-xs font-extrabold uppercase tracking-wide text-white">Real Quality Boost</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#b8f21d]/20 border border-[#b8f21d]/40 text-[9px] font-extrabold text-[#b8f21d]">SHARPEN · COLOR · UPSCALE</span>
+            </label>
+            <span id="realEnhanceBackendBadge" class="text-[10px] font-semibold text-[#8fa196]">Engine: Browser Canvas / FFmpeg (EXE)</span>
+          </div>
+
+          <div id="realEnhanceControls" class="hidden mt-4 pt-4 border-t border-[#222d26] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <div>
+              <div class="flex justify-between text-[10px] font-bold text-[#98a29d] mb-1">
+                <span>Sharpen</span><span id="valSharpen" class="text-[#b8f21d]">0.8</span>
+              </div>
+              <input id="enhSharpen" type="range" min="0" max="2" step="0.1" value="0.8" oninput="document.getElementById('valSharpen').textContent=this.value" class="w-full accent-[#b8f21d]" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-bold text-[#98a29d] mb-1">
+                <span>Contrast</span><span id="valContrast" class="text-[#b8f21d]">1.08</span>
+              </div>
+              <input id="enhContrast" type="range" min="0.8" max="1.5" step="0.02" value="1.08" oninput="document.getElementById('valContrast').textContent=this.value" class="w-full accent-[#b8f21d]" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-bold text-[#98a29d] mb-1">
+                <span>Saturation</span><span id="valSaturation" class="text-[#b8f21d]">1.12</span>
+              </div>
+              <input id="enhSaturation" type="range" min="0.8" max="1.8" step="0.02" value="1.12" oninput="document.getElementById('valSaturation').textContent=this.value" class="w-full accent-[#b8f21d]" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] font-bold text-[#98a29d] mb-1">
+                <span>Brightness</span><span id="valBrightness" class="text-[#b8f21d]">0.02</span>
+              </div>
+              <input id="enhBrightness" type="range" min="-0.2" max="0.2" step="0.01" value="0.02" oninput="document.getElementById('valBrightness').textContent=this.value" class="w-full accent-[#b8f21d]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-[#98a29d] mb-1">Resolution</label>
+              <select id="enhResolution" class="w-full rounded-lg bg-[#141c18] border border-[#2d3b33] px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-[#b8f21d]">
+                <option value="orig">Original</option>
+                <option value="1080p">1080p (Full HD)</option>
+                <option value="4k">4K (Ultra HD)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div id="dropZone" class="drop-zone rounded-2xl p-8 sm:p-12 text-center cursor-pointer select-none">
           <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-[#1d2722] border border-[#314237] flex items-center justify-center">
             <i data-lucide="upload-cloud" class="w-7 h-7 text-[#b8f21d]"></i>
@@ -1908,10 +1955,12 @@
       const totalMb = file.size / (1024 * 1024);
       const startTime = performance.now();
 
-      // Smooth visual MB progress counter while reading & patching real MP4 bytes
-      const arrayBuffer = await file.arrayBuffer();
+      // Skip redundant JS read animation when Real Quality Boost (FFmpeg / Canvas) is active
+      const realEnhanceActive = !!document.getElementById('realEnhanceToggle')?.checked;
+      const arrayBuffer = realEnhanceActive ? null : await file.arrayBuffer();
       const steps = 28;
-      for (let i = 1; i <= steps; i++) {
+      mbEl.textContent = `${totalMb.toFixed(2)} MB`;
+      for (let i = 1; i <= (realEnhanceActive ? 0 : steps); i++) {
         await new Promise((r) => setTimeout(r, 40));
         const frac = i / steps;
         const pct = Math.round(frac * 100);
@@ -1925,10 +1974,76 @@
         speedEl.textContent = `Speed: ${speed.toFixed(1)} MB/s`;
       }
 
-      const result = patchMp4Buffer(arrayBuffer, state.engine);
-      state.patchedBlob = new Blob([arrayBuffer], { type: 'video/mp4' });
+      const realEnhance = document.getElementById('realEnhanceToggle')?.checked;
       const base = file.name.replace(/\.mp4$/i, '');
-      state.patchedName = state.engine === 'h4b' ? `${base}_h4b_optimized.mp4` : `${base}_NIT_120FPS.mp4`;
+      let result = null;
+
+      if (realEnhance) {
+        const opts = getRealEnhanceOpts();
+        statusEl.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 animate-pulse"></i> Enhancing quality (Real Sharpen / Color)...`;
+        if (window.lucide) lucide.createIcons();
+
+        let usedFfmpeg = false;
+        if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.enhance_video_ffmpeg === 'function') {
+          try {
+            const hasFfmpeg = await window.pywebview.api.check_ffmpeg();
+            if (hasFfmpeg) {
+              bar.style.width = '1%';
+              pctEl.textContent = '1%';
+              speedEl.textContent = 'Starting FFmpeg...';
+              const resFf = await window.pywebview.api.enhance_video_ffmpeg(opts);
+              if (resFf && resFf.ok && resFf.started) {
+                // Poll real-time FFmpeg progress (0% -> 100%)
+                let finalProg = null;
+                while (true) {
+                  await new Promise((r) => setTimeout(r, 400));
+                  const p = await window.pywebview.api.get_ffmpeg_progress();
+                  const pct = Math.max(1, Math.min(100, Number(p.pct || 0)));
+                  bar.style.width = `${pct}%`;
+                  pctEl.textContent = `${pct}%`;
+                  speedEl.textContent = p.speed ? `${p.speed}${p.time_str ? ' · ' + p.time_str : ''}` : 'Encoding...';
+                  if (p.done) { finalProg = p; break; }
+                }
+                if (finalProg && finalProg.ok && finalProg.url) {
+                  const ffResp = await fetch(finalProg.url);
+                  state.usedFfmpegFile = true;
+                  state.patchedBlob = await ffResp.blob();
+                  state.patchedName = finalProg.name || `${base}_NIT_Enhanced.mp4`;
+                  result = {
+                    patched: true,
+                    note: `Real FFmpeg Enhance · Sharpen ${opts.sharpen}, Contrast ${opts.contrast}, Saturation ${opts.saturation}, Res ${opts.resolution.toUpperCase()}`
+                  };
+                  usedFfmpeg = true;
+                } else if (finalProg && finalProg.error) {
+                  showToast(`FFmpeg error: ${finalProg.error.slice(0, 80)}`);
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!usedFfmpeg) {
+          speedEl.textContent = 'Canvas Filter...';
+          const out = await enhanceVideoInBrowser(file, opts, (pct) => {
+            bar.style.width = `${pct}%`;
+            pctEl.textContent = `${pct}%`;
+          });
+          state.usedFfmpegFile = false;
+          state.patchedBlob = out.blob;
+          state.patchedName = `${base}_NIT_Enhanced.${out.ext}`;
+          result = {
+            patched: true,
+            note: `Real Browser Enhance (${out.ext.toUpperCase()}) · Sharpen ${opts.sharpen}, Contrast ${opts.contrast}, Saturation ${opts.saturation}, Res ${opts.resolution.toUpperCase()}`
+          };
+        }
+        bar.style.width = '100%';
+        pctEl.textContent = '100%';
+      } else {
+        result = patchMp4Buffer(arrayBuffer, state.engine);
+        state.usedFfmpegFile = false;
+        state.patchedBlob = new Blob([arrayBuffer], { type: 'video/mp4' });
+        state.patchedName = state.engine === 'h4b' ? `${base}_h4b_optimized.mp4` : `${base}_NIT_120FPS.mp4`;
+      }
 
       statusEl.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> Complete!`;
       document.getElementById('resultDetails').textContent = result.note;
@@ -1948,12 +2063,43 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function downloadPatchedVideo() {
+    async function downloadPatchedVideo() {
       if (!state.patchedBlob) return;
+      const outName = state.patchedName || 'NIT_120FPS_patched.mp4';
+
+      // Inside NIT_120FPS.exe (PyWebView): use native Windows Save As dialog!
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.save_output_video === 'function') {
+        try {
+          let res;
+          if (state.usedFfmpegFile) {
+            res = await window.pywebview.api.save_output_video(outName, null);
+          } else {
+            const b64 = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result);
+              r.onerror = () => reject(new Error('Read failed'));
+              r.readAsDataURL(state.patchedBlob);
+            });
+            res = await window.pywebview.api.save_output_video(outName, b64);
+          }
+          if (res && res.ok) {
+            showToast(`Saved: ${res.path}`);
+          } else if (res && res.cancelled) {
+            showToast('Save cancelled.');
+          } else {
+            showToast(`Save error: ${(res && res.error) || 'unknown'}`);
+          }
+        } catch (err) {
+          showToast('Could not save video file.');
+        }
+        return;
+      }
+
+      // Standard web browser download
       const url = URL.createObjectURL(state.patchedBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = state.patchedName || 'NIT_120FPS_patched.mp4';
+      a.download = outName;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1969,7 +2115,7 @@
     window.addEventListener('storage', (e) => {
       if (e.key === CONFIG_STORAGE_KEY) {
         applySiteConfig();
-      window.addEventListener('pywebviewready', () => { renderUpdateUI(); });
+      window.addEventListener('pywebviewready', () => { renderUpdateUI(); updateEnhancerBadge(); });
       // Auto-load optional nit_site_config.json placed in the same folder (or next to NIT_120FPS.exe)
       fetch('./nit_site_config.json', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
@@ -2271,6 +2417,151 @@
       const t = (Number(val) / 100) * vA.duration;
       vA.currentTime = t;
       vB.currentTime = t;
+    }
+
+
+    // =========================================================
+    // REAL QUALITY ENHANCER (FFmpeg in EXE / Canvas in Browser)
+    // =========================================================
+    function toggleRealEnhancePanel() {
+      const on = document.getElementById('realEnhanceToggle').checked;
+      document.getElementById('realEnhanceControls').classList.toggle('hidden', !on);
+      updateEnhancerBadge();
+    }
+
+    async function updateEnhancerBadge() {
+      const badge = document.getElementById('realEnhanceBackendBadge');
+      if (!badge) return;
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.check_ffmpeg === 'function') {
+        try {
+          const ok = await window.pywebview.api.check_ffmpeg();
+          badge.textContent = ok
+            ? 'Engine: Native FFmpeg (libx264 · unsharp · lanczos)'
+            : 'Engine: Browser Canvas (put ffmpeg.exe next to app for full MP4)';
+          return;
+        } catch (_) {}
+      }
+      badge.textContent = 'Engine: Browser Canvas (Sharpen · Color · Export)';
+    }
+
+    function getRealEnhanceOpts() {
+      return {
+        sharpen: parseFloat(document.getElementById('enhSharpen').value) || 0,
+        contrast: parseFloat(document.getElementById('enhContrast').value) || 1,
+        saturation: parseFloat(document.getElementById('enhSaturation').value) || 1,
+        brightness: parseFloat(document.getElementById('enhBrightness').value) || 0,
+        resolution: document.getElementById('enhResolution').value || 'orig'
+      };
+    }
+
+    function applyCanvasSharpen(ctx, w, h, amount) {
+      if (amount <= 0.05) return;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const src = imgData.data;
+      const copy = new Uint8ClampedArray(src);
+      const k = Math.min(1.2, amount * 0.45);
+      for (let y = 1; y < h - 1; y++) {
+        const row = y * w;
+        for (let x = 1; x < w - 1; x++) {
+          const i = (row + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            const center = copy[i + c];
+            const blur = (
+              copy[i - 4 + c] +
+              copy[i + 4 + c] +
+              copy[i - w * 4 + c] +
+              copy[i + w * 4 + c]
+            ) * 0.25;
+            src[i + c] = center + (center - blur) * (k * 2.2);
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    async function enhanceVideoInBrowser(file, opts, onProgress) {
+      const video = document.createElement('video');
+      video.src = URL.createObjectURL(file);
+      video.muted = true;
+      video.playsInline = true;
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = () => reject(new Error('Could not load video for browser enhancement.'));
+      });
+
+      let w = video.videoWidth || 1280;
+      let h = video.videoHeight || 720;
+      const maxEdge = opts.resolution === '4k' ? 3840 : (opts.resolution === '1080p' ? 1920 : 0);
+      if (maxEdge > 0 && Math.max(w, h) < maxEdge) {
+        const scale = maxEdge / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      w = Math.max(2, w - (w % 2));
+      h = Math.max(2, h - (h % 2));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: opts.sharpen > 0.05 });
+
+      const mimeTypes = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      const mimeType = mimeTypes.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+      const stream = canvas.captureStream(30);
+      const recOpts = mimeType
+        ? { mimeType, videoBitsPerSecond: opts.resolution === '4k' ? 18000000 : 10000000 }
+        : { videoBitsPerSecond: 10000000 };
+      const recorder = new MediaRecorder(stream, recOpts);
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const done = new Promise((resolve) => {
+        recorder.onstop = () => {
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          resolve({ blob: new Blob(chunks, { type: mimeType || 'video/webm' }), ext });
+        };
+      });
+
+      const brightnessCss = (1 + opts.brightness).toFixed(2);
+      const filterStr = `contrast(${opts.contrast.toFixed(2)}) saturate(${opts.saturation.toFixed(2)}) brightness(${brightnessCss})`;
+
+      recorder.start();
+      await video.play();
+
+      let stopped = false;
+      const drawFrame = () => {
+        if (stopped) return;
+        if (video.ended || video.paused) {
+          stopped = true;
+          recorder.stop();
+          return;
+        }
+        ctx.filter = filterStr;
+        ctx.drawImage(video, 0, 0, w, h);
+        ctx.filter = 'none';
+        if (opts.sharpen > 0.05 && w * h <= 1920 * 1080) {
+          applyCanvasSharpen(ctx, w, h, opts.sharpen);
+        }
+        if (onProgress && video.duration > 0) {
+          onProgress(Math.min(99, Math.round((video.currentTime / video.duration) * 100)));
+        }
+        if (video.requestVideoFrameCallback) {
+          video.requestVideoFrameCallback(drawFrame);
+        } else {
+          requestAnimationFrame(drawFrame);
+        }
+      };
+      drawFrame();
+
+      const out = await done;
+      URL.revokeObjectURL(video.src);
+      return out;
     }
 
     // Boot
