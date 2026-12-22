@@ -277,7 +277,7 @@
   </div>
 
   <!-- Hidden file inputs -->
-  <input id="videoFileInput" type="file" accept="video/mp4,.mp4" class="hidden" />
+  <input id="videoFileInput" type="file" accept="video/mp4,.mp4" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;" />
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 border-b border-[#222a26] bg-[#0d1110]/90 backdrop-blur-md">
@@ -428,7 +428,7 @@
           </div>
           <h3 class="text-lg sm:text-xl font-bold text-white mb-1">Drop Your Video Here</h3>
           <p class="text-xs sm:text-sm text-[#98a29d] mb-4">MP4 format · Fixed 60 / 120 FPS · Recommended 1920p (Full HD)</p>
-          <button type="button" onclick="event.stopPropagation(); document.getElementById('videoFileInput').click();" class="px-5 py-2.5 rounded-xl bg-[#202924] border border-[#34443b] hover:border-[#b8f21d] text-xs font-bold text-white inline-flex items-center gap-2 transition">
+          <button type="button" onclick="event.stopPropagation(); openVideoPicker();" class="px-5 py-2.5 rounded-xl bg-[#202924] border border-[#34443b] hover:border-[#b8f21d] text-xs font-bold text-white inline-flex items-center gap-2 transition">
             <i data-lucide="folder-open" class="w-4 h-4 text-[#b8f21d]"></i>
             Select MP4 File
           </button>
@@ -1174,9 +1174,13 @@
       const upd = siteConfig.update || {};
       const btnText = document.getElementById('promoExeBtnText');
       if (btnText) {
-        btnText.textContent = (siteConfig.promoBtnText && siteConfig.promoBtnText.trim())
-          ? siteConfig.promoBtnText.trim()
-          : (upd.exeName ? `GET ${upd.exeName.replace(/\.exe$/i, '')} EXE` : 'GET NIT 120FPS EXE');
+        if (window.pywebview && !(upd.exeMode === 'url' && upd.exeUrl) && upd.exeMode !== 'idb') {
+          btnText.textContent = 'DESKTOP APP ACTIVE';
+        } else {
+          btnText.textContent = (siteConfig.promoBtnText && siteConfig.promoBtnText.trim())
+            ? siteConfig.promoBtnText.trim()
+            : (upd.exeName ? `GET ${upd.exeName.replace(/\.exe$/i, '')} EXE` : 'GET NIT 120FPS EXE');
+        }
       }
       if (window.lucide) lucide.createIcons();
     }
@@ -1206,7 +1210,12 @@
           }
         } catch (_) {}
       }
-      showToast('No EXE file attached yet. Upload or set EXE URL in Admin Panel (EXE Banner tab).');
+      // If running inside NIT_120FPS.exe already, let user know clearly instead of confusing "No EXE" error
+      if (window.pywebview) {
+        showToast('You are already running the Windows Desktop App! Put nit_site_config.json next to the EXE to sync Admin settings.');
+        return;
+      }
+      showToast('No EXE file attached yet. Upload or set EXE URL in Admin Panel (Banner EXE tab).');
     }
 
     function openUpdateModal() {
@@ -1641,11 +1650,35 @@
     }
 
     // Drag & Drop video handling
+    async function openVideoPicker() {
+      // 1) If running inside NIT_120FPS.exe (PyWebView), open native Windows file dialog!
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.pick_mp4_file === 'function') {
+        try {
+          const picked = await window.pywebview.api.pick_mp4_file();
+          if (!picked || !picked.name) return;
+          const res = await fetch(picked.url);
+          const blob = await res.blob();
+          const file = new File([blob], picked.name, { type: 'video/mp4' });
+          handleFileSelection(file);
+          return;
+        } catch (err) {
+          showToast('File dialog cancelled or failed.');
+          return;
+        }
+      }
+      // 2) Standard web browser picker
+      const input = document.getElementById('videoFileInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
     function initDropZone() {
       const dz = document.getElementById('dropZone');
       const input = document.getElementById('videoFileInput');
 
-      dz.addEventListener('click', () => input.click());
+      dz.addEventListener('click', () => openVideoPicker());
       dz.addEventListener('dragover', (e) => {
         e.preventDefault();
         dz.classList.add('dragover');
@@ -1919,6 +1952,18 @@
     window.addEventListener('storage', (e) => {
       if (e.key === CONFIG_STORAGE_KEY) {
         applySiteConfig();
+      window.addEventListener('pywebviewready', () => { renderUpdateUI(); });
+      // Auto-load optional nit_site_config.json placed in the same folder (or next to NIT_120FPS.exe)
+      fetch('./nit_site_config.json', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((ext) => {
+          if (ext && typeof ext === 'object') {
+            const merged = deepMerge(loadConfig(), ext);
+            safeSetStorage(CONFIG_STORAGE_KEY, merged);
+            applySiteConfig();
+          }
+        })
+        .catch(() => {});
       applySiteLang(localStorage.getItem(LANG_KEY) || "EN");
         showToast('Website synced with Admin Panel!');
       }
