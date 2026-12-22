@@ -355,8 +355,8 @@
     </div>
   </div>
 
-  <!-- Editable Announcement Banner (No Download EXE button) -->
-  <div id="promoBannerWrap" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 mt-4">
+  <!-- Promo Banner with Direct EXE Download Button (Like RTXFURY style) -->
+  <div id="promoBannerWrap" class="max-w-5xl w-full mx-auto px-4 sm:px-6 mt-5">
     <div class="bg-[#f5f7f6] text-[#111514] rounded-2xl px-4 sm:px-5 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-full bg-[#b8f21d] flex items-center justify-center shrink-0">
@@ -364,12 +364,16 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span id="promoTitle" class="font-bold text-sm">NIT Method Announcement</span>
+            <span id="promoTitle" class="font-bold text-sm">NIT 120FPS Desktop Enhancer</span>
             <span id="promoBadge" class="px-1.5 py-0.5 text-[10px] font-extrabold rounded bg-[#e5f5c2] text-[#3a5c00]">NEW</span>
           </div>
-          <p id="promoSubtitle" class="text-xs text-[#4b5550]">Patch MP4 mvhd / mdhd headers directly in your browser.</p>
+          <p id="promoSubtitle" class="text-xs text-[#4b5550]">Patch MP4 mvhd / mdhd headers locally on Windows with Drag &amp; Drop &amp; EN/KM UI.</p>
         </div>
       </div>
+      <button id="promoExeBtn" type="button" onclick="downloadBannerExe()" class="lime-btn px-4 py-2 rounded-full text-xs font-extrabold tracking-wide whitespace-nowrap inline-flex items-center gap-1.5">
+        <span id="promoExeBtnText">GET NIT 120FPS EXE</span>
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+      </button>
     </div>
   </div>
 
@@ -929,10 +933,10 @@
       engineOrigSub: '(ORIGINAL)',
       engineBoostLabel: 'NIT Engine',
       engineBoostSub: '(120 FPS BOOST)',
-      promoEnabled: false,
+      promoEnabled: true,
       promoBadge: 'NEW',
-      promoTitle: 'NIT Method Announcement',
-      promoSubtitle: 'Patch MP4 mvhd / mdhd headers directly in your browser.',
+      promoTitle: 'NIT 120FPS Desktop Enhancer',
+      promoSubtitle: 'Patch MP4 mvhd / mdhd headers locally on Windows with Drag & Drop & EN/KM UI.',
       keyApi: {
         PROJECT_ID: 'nit-key-system',
         APP_NAME: 'Nit999kpanel',
@@ -1130,7 +1134,7 @@
 
       // Announcement banner
       const promoWrap = document.getElementById('promoBannerWrap');
-      if (siteConfig.promoEnabled) {
+      if (siteConfig.promoEnabled !== false) {
         promoWrap.classList.remove('hidden');
         document.getElementById('promoBadge').textContent = siteConfig.promoBadge || 'NEW';
         document.getElementById('promoTitle').textContent = siteConfig.promoTitle;
@@ -1159,23 +1163,50 @@
     }
 
     function renderUpdateUI() {
-      const upd = siteConfig.update || {};
+      // Never show blocking Update popup — EXE download lives cleanly on the white Promo Banner
       const banner = document.getElementById('updateBanner');
       const navBtn = document.getElementById('updateNavBtn');
-      if (upd.enabled && upd.version) {
-        banner.classList.remove('hidden');
-        navBtn.classList.remove('hidden');
-        document.getElementById('updateBannerTitle').textContent = upd.title || 'New Website Update Available';
-        document.getElementById('updateBannerVersion').textContent = upd.version;
-        document.getElementById('updateBannerNotes').textContent = upd.notes || 'Update published by Admin.';
-        if (upd.force && state.gateSession) {
-          openUpdateModal();
-        }
-      } else {
-        banner.classList.add('hidden');
-        navBtn.classList.add('hidden');
+      const modal = document.getElementById('updateModal');
+      if (banner) banner.classList.add('hidden');
+      if (navBtn) navBtn.classList.add('hidden');
+      if (modal) modal.classList.add('hidden');
+
+      const upd = siteConfig.update || {};
+      const btnText = document.getElementById('promoExeBtnText');
+      if (btnText) {
+        btnText.textContent = (siteConfig.promoBtnText && siteConfig.promoBtnText.trim())
+          ? siteConfig.promoBtnText.trim()
+          : (upd.exeName ? `GET ${upd.exeName.replace(/\.exe$/i, '')} EXE` : 'GET NIT 120FPS EXE');
       }
       if (window.lucide) lucide.createIcons();
+    }
+
+    async function downloadBannerExe() {
+      const upd = siteConfig.update || {};
+      if (upd.exeMode === 'url' && upd.exeUrl) {
+        const url = normalizeUrl(upd.exeUrl);
+        window.open(url, '_blank', 'noopener');
+        showToast('Downloading EXE...');
+        return;
+      }
+      if (upd.exeMode === 'idb') {
+        try {
+          const blob = await getUpdateExeBlob();
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = upd.exeName || 'NIT_120FPS.exe';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast(`Downloading ${upd.exeName || 'NIT_120FPS.exe'}...`);
+            return;
+          }
+        } catch (_) {}
+      }
+      showToast('No EXE file attached yet. Upload or set EXE URL in Admin Panel (EXE Banner tab).');
     }
 
     function openUpdateModal() {
@@ -1378,9 +1409,7 @@
         setTimeout(() => {
           document.getElementById('keyGateOverlay').classList.add('hidden');
           document.getElementById('statKeyStatus').textContent = state.gateSession.status;
-          if (siteConfig.update && siteConfig.update.enabled && siteConfig.update.force) {
-            openUpdateModal();
-          }
+          // No blocking update popup — user downloads EXE directly from the top white banner
         }, 450);
       } catch (err) {
         errBox.textContent = err && err.message ? err.message : 'Unable to reach NIT Key API.';
