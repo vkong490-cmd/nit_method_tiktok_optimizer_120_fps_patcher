@@ -412,12 +412,15 @@
       <!-- Engine Toggle Card -->
       <div class="rounded-2xl bg-[#141a18] border border-[#262f2a] p-5 sm:p-7 shadow-2xl">
         <div class="flex justify-center mb-6">
-          <div class="inline-flex p-1 rounded-full bg-[#0e1311] border border-[#28322c]">
+          <div class="inline-flex flex-wrap justify-center gap-1 p-1 rounded-2xl sm:rounded-full bg-[#0e1311] border border-[#28322c]">
             <button id="engineOrigBtn" onclick="setEngine('original')" class="px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight lime-btn">
               <span id="engineOrigLabel">NIT Engine</span><span id="engineOrigSub" class="block text-[10px] font-semibold opacity-80">(ORIGINAL)</span>
             </button>
             <button id="engineFfmpegBtn" onclick="setEngine('ffmpeg')" class="px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight text-[#b7c0bb] hover:text-white transition">
               <span id="engineBoostLabel">NIT Engine</span><span id="engineBoostSub" class="block text-[10px] font-semibold opacity-70">(120 FPS BOOST)</span>
+            </button>
+            <button id="engineH4bBtn" onclick="setEngine('h4b')" class="px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight text-[#b7c0bb] hover:text-white transition">
+              <span id="engineH4bLabel">H4B Enhancer</span><span id="engineH4bSub" class="block text-[10px] font-semibold opacity-70">(METHOD ENGINE)</span>
             </button>
           </div>
         </div>
@@ -1311,15 +1314,19 @@
       state.engine = mode;
       const orig = document.getElementById('engineOrigBtn');
       const ff = document.getElementById('engineFfmpegBtn');
+      const h4b = document.getElementById('engineH4bBtn');
       const label = document.getElementById('activeEngineLabel');
+      const activeCls = 'px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight lime-btn';
+      const idleCls = 'px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight text-[#b7c0bb] hover:text-white transition';
+      if (orig) orig.className = mode === 'original' ? activeCls : idleCls;
+      if (ff) ff.className = mode === 'ffmpeg' ? activeCls : idleCls;
+      if (h4b) h4b.className = mode === 'h4b' ? activeCls : idleCls;
       if (mode === 'original') {
-        orig.className = 'px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight lime-btn';
-        ff.className = 'px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight text-[#b7c0bb] hover:text-white transition';
         label.textContent = 'Mode: Direct MP4 Binary Patch (mvhd / mdhd)';
-      } else {
-        ff.className = 'px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight lime-btn';
-        orig.className = 'px-5 py-2.5 rounded-full text-xs font-extrabold tracking-tight text-[#b7c0bb] hover:text-white transition';
+      } else if (mode === 'ffmpeg') {
         label.textContent = 'Mode: Aggressive 120 FPS Timing Boost';
+      } else {
+        label.textContent = 'Mode: H4B Enhancer Method Engine (Lossless Moov Atom & 120FPS Timing)';
       }
     }
 
@@ -1840,9 +1847,12 @@
         const fps = estimateFps(view, stts, tsInfo.timescale) || 60.0;
         detectedFps = fps;
 
-        const targetBase = mode === 'ffmpeg' ? 24.0 : 30.0;
+        // H4B Enhancer Method Engine: lossless precision timing-scale patch for TikTok Web clarity
+        const targetBase = mode === 'h4b' ? 30.0 : (mode === 'ffmpeg' ? 24.0 : 30.0);
         const ratio = targetBase / fps;
-        const scaleFactor = ratio < 1 ? ratio : 0.5;
+        const scaleFactor = mode === 'h4b'
+          ? (fps >= 90 ? 0.25 : (fps >= 55 ? 0.5 : 0.5))
+          : (ratio < 1 ? ratio : 0.5);
 
         writeTimescale(view, mdhd, tsInfo.timescale * scaleFactor);
         if (mvhd) {
@@ -1856,6 +1866,13 @@
 
       if (patchedTracks === 0) {
         return { patched: false, note: 'No video track header found.' };
+      }
+      if (mode === 'h4b') {
+        return {
+          patched: true,
+          fps: detectedFps,
+          note: `H4B Enhancer Method Engine · Detected ${detectedFps ? detectedFps.toFixed(2) : '60.00'} FPS → Moov atom & 120FPS timing scales patched losslessly without re-encoding`
+        };
       }
       const targetOut = mode === 'ffmpeg' ? 24 : 30;
       return {
@@ -1911,7 +1928,7 @@
       const result = patchMp4Buffer(arrayBuffer, state.engine);
       state.patchedBlob = new Blob([arrayBuffer], { type: 'video/mp4' });
       const base = file.name.replace(/\.mp4$/i, '');
-      state.patchedName = `${base}_NIT_120FPS.mp4`;
+      state.patchedName = state.engine === 'h4b' ? `${base}_h4b_optimized.mp4` : `${base}_NIT_120FPS.mp4`;
 
       statusEl.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> Complete!`;
       document.getElementById('resultDetails').textContent = result.note;
