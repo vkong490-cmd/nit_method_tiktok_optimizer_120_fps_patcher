@@ -1497,7 +1497,7 @@
           status: info.status,
           verifiedAt: new Date().toISOString()
         };
-        safeSetStorage(GATE_SESSION_KEY, state.gateSession);
+        // Do not persist gate session across reloads so users must enter Key API each visit
         playWelcomeSound(false);
         okBox.textContent = `Key verified! Welcome, ${state.gateSession.owner}`;
         okBox.classList.remove('hidden');
@@ -2696,27 +2696,10 @@
       initDropZone();
       renderGuide();
 
-      // Always start locked so users NEVER slip into the website without a valid key
+      // Always require License Key on every open / refresh (NO auto-login)
+      state.gateSession = null;
+      safeSetStorage(GATE_SESSION_KEY, null);
       showGateUI();
-      if (state.gateSession && state.gateSession.key) {
-        verifyLicenseKey(state.gateSession.key)
-          .then((info) => {
-            state.gateSession = {
-              key: info.key,
-              owner: info.ownerLabel || state.gateSession.owner,
-              status: info.status || 'ACTIVE',
-              verifiedAt: new Date().toISOString()
-            };
-            safeSetStorage(GATE_SESSION_KEY, state.gateSession);
-            document.getElementById('statKeyStatus').textContent = state.gateSession.status;
-            hideGateUI();
-          })
-          .catch(() => {
-            state.gateSession = null;
-            safeSetStorage(GATE_SESSION_KEY, null);
-            showGateUI();
-          });
-      }
 
       if (window.lucide) lucide.createIcons();
     })();
