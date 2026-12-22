@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="Logo.png" />
+  <link rel="shortcut icon" href="Logo.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0c100f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NIT METHOD" />
   <title id="pageTitle">NIT Method — TikTok Optimizer &amp; 120 FPS Patcher</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -226,13 +237,15 @@
     }
   </style>
 
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
 </head>
 <body class="flex flex-col min-h-screen" style="font-family: 'Inter', 'Noto Sans Khmer', sans-serif;">
 
   <!-- =========================================================
        PRE-ENTRY KEY API LOGIN GATE (KEY API ONLY)
        ========================================================= -->
-  <div id="keyGateOverlay" class="fixed inset-0 z-[100] bg-[#0a0e0d] flex items-center justify-center p-4 overflow-y-auto">
+  <div id="keyGateOverlay" style="position:fixed;inset:0;z-index:9999;background:#0a0e0d;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
     <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 25%, rgba(184,242,29,0.12), transparent 55%);"></div>
     <div class="relative w-full max-w-md rounded-2xl bg-[#131917] border border-[#2a3830] p-6 sm:p-8 shadow-2xl fade-in">
       <button type="button" onclick="toggleSiteLang()" class="lang-toggle-btn absolute top-4 right-4 px-2.5 py-1 rounded-lg bg-[#1a221e] border border-[#2e3b34] hover:border-[#b8f21d] text-[11px] font-bold text-[#b8f21d] transition">ខ្មែរ</button>
@@ -646,13 +659,13 @@
             <span data-i18n="signin_google">Sign in with Google</span>
           </button>
           <button onclick="openSocialSignIn('Telegram')" class="px-4 py-3 rounded-lg bg-[#2AABEE] hover:bg-[#1f98d9] text-white text-xs font-extrabold tracking-wide uppercase flex items-center justify-center gap-2 transition shadow">
-            <i data-lucide="send" class="w-4 h-4"></i> <span data-i18n="signin_telegram">Sign in with Telegram</span>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> <span data-i18n="signin_telegram">Sign in with Telegram</span>
           </button>
           <button onclick="openSocialSignIn('Discord')" class="px-4 py-3 rounded-lg bg-[#5865F2] hover:bg-[#4b58e0] text-white text-xs font-extrabold tracking-wide uppercase flex items-center justify-center gap-2 transition shadow">
-            <i data-lucide="gamepad-2" class="w-4 h-4"></i> <span data-i18n="signin_discord">Sign in with Discord</span>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> <span data-i18n="signin_discord">Sign in with Discord</span>
           </button>
-          <button onclick="openSocialSignIn('Gmail')" class="px-4 py-3 rounded-lg bg-[#EA4335] hover:bg-[#d33426] text-white text-xs font-extrabold tracking-wide uppercase flex items-center justify-center gap-2 transition shadow">
-            <i data-lucide="mail" class="w-4 h-4"></i> <span data-i18n="signin_gmail">Sign in with Gmail</span>
+          <button onclick="openSocialSignIn('Gmail')" class="px-4 py-3 rounded-lg bg-white hover:bg-[#f0f2f1] text-[#1f2937] text-xs font-extrabold tracking-wide uppercase flex items-center justify-center gap-2 transition shadow">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M22 6.5v11a2 2 0 0 1-2 2h-1.5V9.9L12 14.8 5.5 9.9V19.5H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 3.2-1.6L12 10l6.8-5.1A2 2 0 0 1 22 6.5z"/><path fill="#EA4335" d="M22 6.5v1.6l-3.5 2.6V6.5l1.3-1A2 2 0 0 1 22 6.5z"/><path fill="#34A853" d="M5.5 10.7 2 8.1V6.5a2 2 0 0 1 2.2-1l1.3 1v4.2z"/><path fill="#FBBC04" d="M18.5 6.5v4.2L12 15.6 5.5 10.7V6.5L12 11.4l6.5-4.9z"/></svg> <span data-i18n="signin_gmail">Sign in with Gmail</span>
           </button>
         </div>
 
@@ -871,21 +884,31 @@
         <button onclick="closeLoginModal()" class="text-[#98a29d] hover:text-white transition"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <!-- Provider Picker -->
+      <!-- Provider Picker (Official Brand Logos + Firebase Auth) -->
       <div class="grid grid-cols-2 gap-2 mb-4">
-        <button type="button" onclick="selectModalProvider('Google')" data-prov="Google" class="prov-btn px-3 py-2 rounded-lg bg-white text-[#1f2937] text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition">
-          Google
+        <button type="button" onclick="selectModalProvider('Google')" data-prov="Google" class="prov-btn px-3 py-2 rounded-lg bg-white hover:bg-[#f0f2f1] text-[#1f2937] text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition shadow">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.08.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.98 3.1C6.22 6.87 8.87 4.76 12 4.76z"/></svg> Google
         </button>
-        <button type="button" onclick="selectModalProvider('Telegram')" data-prov="Telegram" class="prov-btn px-3 py-2 rounded-lg bg-[#2AABEE] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="send" class="w-3.5 h-3.5"></i> Telegram
+        <button type="button" onclick="selectModalProvider('Telegram')" data-prov="Telegram" class="prov-btn px-3 py-2 rounded-lg bg-[#2AABEE] hover:bg-[#1f98d9] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition shadow">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram
         </button>
-        <button type="button" onclick="selectModalProvider('Discord')" data-prov="Discord" class="prov-btn px-3 py-2 rounded-lg bg-[#5865F2] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> Discord
+        <button type="button" onclick="selectModalProvider('Discord')" data-prov="Discord" class="prov-btn px-3 py-2 rounded-lg bg-[#5865F2] hover:bg-[#4b58e0] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition shadow">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord
         </button>
-        <button type="button" onclick="selectModalProvider('Gmail')" data-prov="Gmail" class="prov-btn px-3 py-2 rounded-lg bg-[#EA4335] text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="mail" class="w-3.5 h-3.5"></i> Gmail
+        <button type="button" onclick="selectModalProvider('Gmail')" data-prov="Gmail" class="prov-btn px-3 py-2 rounded-lg bg-white hover:bg-[#f0f2f1] text-[#1f2937] text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition shadow">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M22 6.5v11a2 2 0 0 1-2 2h-1.5V9.9L12 14.8 5.5 9.9V19.5H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 3.2-1.6L12 10l6.8-5.1A2 2 0 0 1 22 6.5z"/><path fill="#EA4335" d="M22 6.5v1.6l-3.5 2.6V6.5l1.3-1A2 2 0 0 1 22 6.5z"/><path fill="#34A853" d="M5.5 10.7 2 8.1V6.5a2 2 0 0 1 2.2-1l1.3 1v4.2z"/><path fill="#FBBC04" d="M18.5 6.5v4.2L12 15.6 5.5 10.7V6.5L12 11.4l6.5-4.9z"/></svg> Gmail
         </button>
       </div>
+
+      <!-- Firebase Auth Action Notice / Google Popup Button -->
+      <div id="fbStatusBanner" class="mb-3 rounded-xl bg-[#0e1512] border border-[#2a3830] px-3 py-2 text-[10px] text-[#9cb3a2] flex items-center justify-between gap-2">
+        <span id="fbStatusText">Firebase Project: <strong class="text-[#b8f21d]">nit-key-system</strong></span>
+        <span id="fbModeBadge" class="px-1.5 py-0.5 rounded bg-[#233329] text-[#b8f21d] font-bold">AUTH</span>
+      </div>
+      <div id="socialAuthError" class="hidden mb-3 rounded-xl bg-[#2a1515] border border-[#7a3030] px-3 py-2 text-[11px] text-[#ff9b9b]"></div>
+      <button type="button" id="fbGooglePopupBtn" onclick="signInWithFirebaseGoogle()" class="mb-3 w-full py-2.5 rounded-xl bg-white hover:bg-[#f2f4f3] text-[#1f2937] text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.58-5.15 3.58-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.08.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28V6.62H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.98 3.1C6.22 6.87 8.87 4.76 12 4.76z"/></svg> Continue with Firebase (Google)
+      </button>
 
       <form onsubmit="submitSocialSignIn(event)" class="space-y-3">
         <div>
@@ -994,6 +1017,15 @@
         APP_SECRET: 'NIT_SEC_MJJF4A954SI',
         APP_VER: '1.0',
         BASE_URL: 'https://firestore.googleapis.com/v1/projects/nit-key-system/databases/(default)/documents/keys/'
+      },
+      firebase: {
+        apiKey: 'AIzaSyADdqcsm9M26Xb8YVtXqDoTVAb-fr8RlI8',
+        authDomain: 'nit-key-system.firebaseapp.com',
+        projectId: 'nit-key-system',
+        storageBucket: 'nit-key-system.firebasestorage.app',
+        messagingSenderId: '295346749101',
+        appId: '1:295346749101:web:cde97fd441a68403395024',
+        measurementId: 'G-21P99FCBMV'
       },
       localKeys: [],
       oauthUrls: {
@@ -1410,7 +1442,7 @@
         ? siteConfig.keyApi.BASE_URL.replace(/\/+$/, '') + '/'
         : DEFAULT_CONFIG.keyApi.BASE_URL;
       const url = `${base}${encodeURIComponent(key)}`;
-      const res = await fetch(url, { method: 'GET' });
+      const res = await fetch(url, { method: 'GET', cache: 'no-store' });
       if (res.status === 404) {
         throw new Error('License Key not found in NIT Key System.');
       }
@@ -1470,7 +1502,7 @@
         okBox.textContent = `Key verified! Welcome, ${state.gateSession.owner}`;
         okBox.classList.remove('hidden');
         setTimeout(() => {
-          document.getElementById('keyGateOverlay').classList.add('hidden');
+          hideGateUI();
           document.getElementById('statKeyStatus').textContent = state.gateSession.status;
           // No blocking update popup — user downloads EXE directly from the top white banner
         }, 450);
@@ -1484,13 +1516,24 @@
       }
     }
 
+    function showGateUI() {
+      const ov = document.getElementById('keyGateOverlay');
+      if (ov) { ov.classList.remove('hidden'); ov.style.display = 'flex'; }
+      document.body.style.overflow = 'hidden';
+    }
+    function hideGateUI() {
+      const ov = document.getElementById('keyGateOverlay');
+      if (ov) { ov.classList.add('hidden'); ov.style.display = 'none'; }
+      document.body.style.overflow = '';
+    }
+
     function lockGate() {
       state.gateSession = null;
       safeSetStorage(GATE_SESSION_KEY, null);
       document.getElementById('gateKeyInput').value = '';
       document.getElementById('gateErrorBox').classList.add('hidden');
       document.getElementById('gateSuccessBox').classList.add('hidden');
-      document.getElementById('keyGateOverlay').classList.remove('hidden');
+      showGateUI();
       showToast('Website locked. Enter License Key to continue.');
     }
 
@@ -1536,9 +1579,78 @@
       if (window.lucide) lucide.createIcons();
     }
 
+
+    // =========================================================
+    // FIREBASE AUTHENTICATION (Google / Gmail + Firestore Save)
+    // =========================================================
+    let _fbAuthInstance = null;
+    function getFirebaseAuth() {
+      const fbCfg = (siteConfig && siteConfig.firebase) || {};
+      const apiKey = (fbCfg.apiKey || '').trim();
+      const projectId = (fbCfg.projectId || (siteConfig.keyApi && siteConfig.keyApi.PROJECT_ID) || 'nit-key-system').trim();
+      const authDomain = (fbCfg.authDomain || `${projectId}.firebaseapp.com`).trim();
+      if (!apiKey || !window.firebase) return null;
+      if (!firebase.apps.length) {
+        firebase.initializeApp({ apiKey, authDomain, projectId });
+      }
+      if (!_fbAuthInstance) _fbAuthInstance = firebase.auth();
+      return _fbAuthInstance;
+    }
+
+    function updateFbBannerUI() {
+      const fbCfg = (siteConfig && siteConfig.firebase) || {};
+      const proj = (fbCfg.projectId || (siteConfig.keyApi && siteConfig.keyApi.PROJECT_ID) || 'nit-key-system');
+      const hasKey = !!(fbCfg.apiKey && fbCfg.apiKey.trim());
+      const st = document.getElementById('fbStatusText');
+      const badge = document.getElementById('fbModeBadge');
+      if (st) st.innerHTML = `Firebase: <strong class="text-[#b8f21d]">${escapeHtml(proj)}</strong>`;
+      if (badge) {
+        badge.textContent = hasKey ? 'LIVE' : 'SET API KEY';
+        badge.className = hasKey
+          ? 'px-1.5 py-0.5 rounded bg-[#b8f21d] text-[#0c100f] font-extrabold'
+          : 'px-1.5 py-0.5 rounded bg-[#3b2c1a] text-[#ffd18a] font-bold';
+      }
+    }
+
+    async function signInWithFirebaseGoogle() {
+      const errBox = document.getElementById('socialAuthError');
+      if (errBox) errBox.classList.add('hidden');
+      const auth = getFirebaseAuth();
+      if (!auth) {
+        if (errBox) {
+          errBox.textContent = 'Please paste your Firebase Web API Key in Admin Panel → Key API & Keys → Firebase Auth.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const cred = await auth.signInWithPopup(provider);
+        const u = cred.user;
+        state.user = {
+          name: u.displayName || u.email || 'Google User',
+          email: u.email || '',
+          photo: u.photoURL || '',
+          uid: u.uid,
+          provider: state.selectedProvider === 'Gmail' ? 'Gmail' : 'Google'
+        };
+        safeSetStorage('nit_user', state.user);
+        closeLoginModal();
+        renderAuth();
+        showToast(`Firebase login OK: ${state.user.name}`);
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = (err && err.message) ? err.message : 'Firebase Google Sign-In failed.';
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
     function openSocialSignIn(provider) {
       selectModalProvider(provider || 'Google');
       document.getElementById('loginModal').classList.remove('hidden');
+      updateFbBannerUI();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1575,6 +1687,10 @@
         extLink.classList.add('hidden');
       }
 
+      const fbBtn = document.getElementById('fbGooglePopupBtn');
+      const errBox = document.getElementById('socialAuthError');
+      if (errBox) errBox.classList.add('hidden');
+      if (fbBtn) fbBtn.classList.toggle('hidden', provider !== 'Google' && provider !== 'Gmail');
       document.querySelectorAll('.prov-btn').forEach((btn) => {
         const active = btn.getAttribute('data-prov') === provider;
         btn.style.outline = active ? '2px solid #b8f21d' : 'none';
@@ -2580,11 +2696,26 @@
       initDropZone();
       renderGuide();
 
+      // Always start locked so users NEVER slip into the website without a valid key
+      showGateUI();
       if (state.gateSession && state.gateSession.key) {
-        document.getElementById('keyGateOverlay').classList.add('hidden');
-        document.getElementById('statKeyStatus').textContent = state.gateSession.status || 'ACTIVE';
-      } else {
-        document.getElementById('keyGateOverlay').classList.remove('hidden');
+        verifyLicenseKey(state.gateSession.key)
+          .then((info) => {
+            state.gateSession = {
+              key: info.key,
+              owner: info.ownerLabel || state.gateSession.owner,
+              status: info.status || 'ACTIVE',
+              verifiedAt: new Date().toISOString()
+            };
+            safeSetStorage(GATE_SESSION_KEY, state.gateSession);
+            document.getElementById('statKeyStatus').textContent = state.gateSession.status;
+            hideGateUI();
+          })
+          .catch(() => {
+            state.gateSession = null;
+            safeSetStorage(GATE_SESSION_KEY, null);
+            showGateUI();
+          });
       }
 
       if (window.lucide) lucide.createIcons();
